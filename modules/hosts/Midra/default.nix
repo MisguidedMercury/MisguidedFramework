@@ -19,6 +19,7 @@
       misguided.impermanence
       misguided.gaming
       misguided.ssh # key-only SSH, so Romina can `mcli push Midra mercury@midra`
+      misguided.zed # editor; LSPs for the framework's own languages come with mercury
     ];
 
     nixos =
