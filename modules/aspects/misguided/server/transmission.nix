@@ -1,5 +1,7 @@
 # misguided.transmission — Transmission, headless: the torrent server behind
-# Fragments. On Romina/Midra: Fragments → Preferences → Connect to Metyr, port 9091.
+# Fragments. On Romina/Midra: Fragments → Preferences → Connect to metyr, port 9091.
+# The remote control (RPC) has no login, so it is reachable over Tailscale and
+# from the machine itself only — not from the LAN. Peer ports stay open.
 # Downloads land in /mnt/services/torrents/complete (group-writable for the user).
 { misguided, ... }:
 let
@@ -19,7 +21,7 @@ in
           enable = true;
           package = pkgs.transmission_4;
           openPeerPorts = true;
-          openRPCPort = true;
+          openRPCPort = false; # tailscale0 is trusted; the LAN gets no RPC
           downloadDirPermissions = "775";
           settings = {
             download-dir = "${base}/complete";
@@ -28,8 +30,8 @@ in
             rpc-bind-address = "0.0.0.0";
             rpc-port = 9091;
             rpc-whitelist-enabled = true;
-            # localhost, the LAN and Tailscale (100.x)
-            rpc-whitelist = "127.0.0.1,192.168.*.*,100.*.*.*";
+            # localhost and Tailscale (100.x)
+            rpc-whitelist = "127.0.0.1,100.*.*.*";
             rpc-host-whitelist-enabled = false; # Fragments connects by hostname
             umask = 2; # files group-writable (002)
           };

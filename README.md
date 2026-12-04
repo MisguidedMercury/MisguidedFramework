@@ -72,7 +72,7 @@ Wallpapers/                     -> ~/Pictures/Wallpapers on the desktops
 **Romina, Midra, Metyr**: boot the NixOS ISO, then:
 
 ```bash
-git clone https://github.com/MercNetwork/MisguidedFramework ~/MisguidedFramework && cd ~/MisguidedFramework
+git clone https://github.com/MisguidedMercury/MisguidedFramework ~/MisguidedFramework && cd ~/MisguidedFramework
 sudo nix --extra-experimental-features "nix-command flakes" run .#install -- Romina
 ```
 
@@ -82,6 +82,8 @@ This formats the disk set in `modules/hosts/<Host>/default.nix`
 Romina asks for the passphrase at boot (it travels). Midra unlocks with its TPM
 (`settings.misguided.disk.tpmUnlock`) after a one-time enrollment on the machine:
 `sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/luks`.
+Without Secure Boot this protects a pulled disk, not a stolen machine (PCR 7
+doesn't cover the kernel or initrd).
 Metyr and Malenia aren't encrypted, so every machine except Romina comes back on its own.
 Regenerate `_hardware-configuration.nix` on real hardware with
 `nixos-generate-config --no-filesystems --show-hardware-config`. Metyr's is a placeholder.
@@ -110,6 +112,7 @@ Every machine is on Tailscale (`sudo tailscale up` once per machine).
 | iPhone → any SSH host | an SSH client (Termius, Blink) — add its key to `mercury.nix` | `mercury@metyr` |
 | iPhone → Rellana desktop | a VNC client (Screens, RealVNC Viewer) | `rellana:5900` |
 | iPhone → Metyr services | Safari / Immich / Jellyfin apps | `metyr:2283`, `metyr:8096`, … |
+| Romina, Midra → Transmission | Fragments (Tailscale only) | `metyr:9091` |
 
 COSMIC has no built-in remote desktop server yet, so there's no RDP into
 Romina or Midra for now.

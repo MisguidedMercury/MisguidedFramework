@@ -1,7 +1,8 @@
 # Metyr (formerly Morgott) — homelab / self-hosting server, headless.
 # Ports (open on the LAN + Tailscale):
 #   80/443 Caddy · 53 + 9998 AdGuard Home · 2283 Immich · 8096 Jellyfin
-#   9091 Transmission (Fragments on the desktops) · 8384 Syncthing UI (localhost only)
+# Tailscale only: 9091 Transmission (Fragments on the desktops)
+# Localhost only: 8384 Syncthing UI
 #   22 SSH (keys only)
 # Service data lives on the @services subvolume at /mnt/services (kept across
 # reboots); the rest of / is wiped by misguided.impermanence.
