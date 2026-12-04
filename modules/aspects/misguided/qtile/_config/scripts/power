@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# The power menu: suspend, log out, reboot, shut down (the last three ask
+# first), and the power profile when power-profiles-daemon is running; the
+# header has the uptime and, on a laptop, the battery. A button is an icon
+# over its name.
+
+THEME="$HOME/.config/qtile/rofi/power.rasi"
+
+# menu MESSAGE COLUMNS ROW ICON NAME... — prints the index picked, nothing
+# on Escape; ROW (if not -1) is the one to start on, marked as the current one
+menu() {
+    local mesg=$1 cols=$2 row=$3 mark=()
+    shift 3
+    [ "$row" -ge 0 ] && mark=(-selected-row "$row" -a "$row")
+    while [ $# -gt 1 ]; do
+        printf '%s\0icon\x1f%s\n' "$2" "$1"
+        shift 2
+    done | rofi -dmenu -no-custom -format i -mesg "$mesg" -theme "$THEME" "${mark[@]}" \
+        -theme-str "listview { columns: $cols; }"
+}
+
+confirm() { [ "$(menu "$1?" 2 -1 dialog-ok Yes window-close No)" = 0 ]; }
+
+label() {
+    case $1 in
+        performance) echo Performance ;;
+        balanced) echo Balanced ;;
+        power-saver) echo "Power saver" ;;
+        *) echo "$1" ;;
+    esac
+}
+
+# the profiles this machine offers, and the current one
+profile=$(powerprofilesctl get 2>/dev/null)
+profiles=()
+[ -n "$profile" ] && mapfile -t profiles < <(powerprofilesctl list 2>/dev/null | sed -n 's/^[* ] *\([a-z-]*\):$/\1/p')
+
+buttons=(system-suspend Suspend system-log-out 'Log out' system-reboot Reboot system-shutdown 'Shut down')
+[ ${#profiles[@]} -gt 1 ] && buttons+=("power-profile-$profile-symbolic" "$(label "$profile")")
+
+# the header: uptime, and on a laptop the battery
+mesg="Up $(uptime -p | sed 's/^up //')"
+for bat in /sys/class/power_supply/BAT*; do
+    [ -r "$bat/capacity" ] || continue
+    state=$(tr '[:upper:]' '[:lower:]' < "$bat/status")
+    mesg+="  ·  Battery $(cat "$bat/capacity")%${state:+, $state}"
+    break
+done
+
+case $(menu "$mesg" $((${#buttons[@]} / 2)) -1 "${buttons[@]}") in
+    0) systemctl suspend ;;
+    1) confirm "Log out" && qtile cmd-obj -o cmd -f shutdown ;;
+    2) confirm "Reboot" && systemctl reboot ;;
+    3) confirm "Shut down" && systemctl poweroff ;;
+    4)
+        rows=() current=0
+        for i in "${!profiles[@]}"; do
+            rows+=("power-profile-${profiles[$i]}-symbolic" "$(label "${profiles[$i]}")")
+            [ "${profiles[$i]}" = "$profile" ] && current=$i
+        done
+        i=$(menu "Power profile" ${#profiles[@]} "$current" "${rows[@]}")
+        [ -n "$i" ] && powerprofilesctl set "${profiles[$i]}" \
+            && notify-send -a "Power" "Power profile" "$(label "${profiles[$i]}")"
+        ;;
+esac

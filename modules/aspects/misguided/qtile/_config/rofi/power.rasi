@@ -1,0 +1,44 @@
+/* The power menu: one row of big buttons under the uptime; the confirm
+   step reuses it with two. */
+@import "shared.rasi"
+
+window {
+    width: 660px;
+}
+
+mainbox {
+    padding: 20px;
+    spacing: 16px;
+    children: [ message, listview ];
+}
+
+textbox {
+    text-color: @header;
+    horizontal-align: 0.5;
+}
+
+listview {
+    columns: 4;
+    lines: 1;
+    spacing: 12px;
+    layout: vertical;
+}
+
+element {
+    padding: 18px 0 14px;
+    spacing: 10px;
+    orientation: vertical;
+}
+
+element-icon {
+    size: 32px;
+}
+
+element-text {
+    horizontal-align: 0.5;
+}
+
+/* the current power profile */
+element normal.active, element alternate.active {
+    text-color: @accent-2;
+}

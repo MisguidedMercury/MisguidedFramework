@@ -1,0 +1,16 @@
+/* Moonfly — rofi color variables. */
+
+* {
+    bg:          #080808;
+    fg:          #b2b2b2;
+    accent:      #e3c78a;
+    accent-2:    #80a0ff;
+    border:      #e3c78a;
+    urgent:      #ff5d5d;
+    selected-fg: #b2b2b2;
+    entry-fg:    #ff5d5d;
+    prompt-fg:   #e3c78a;
+    header:      #80a0ff;
+
+    background-color: @bg;
+}

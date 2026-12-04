@@ -1,0 +1,37 @@
+/* The keybinding help: searchable, sections as headings, keys in the
+   theme color; the rows are monospace (set in the script) so the columns
+   line up. */
+@import "shared.rasi"
+
+window {
+    width: 820px;
+}
+
+mainbox {
+    children: [ inputbar, listview ];
+}
+
+entry {
+    placeholder: "Search keybindings";
+}
+
+listview {
+    lines: 18;
+}
+
+element {
+    padding: 4px 10px;
+}
+
+/* keys keep their color, so the picked row gets a bar, not a fill */
+element selected.normal, element selected.active {
+    background-color: @bg;
+    text-color: @fg;
+    border: 0 0 0 3px;
+    border-color: @accent-2;
+    border-radius: 0;
+}
+
+element {
+    children: [ element-text ];
+}

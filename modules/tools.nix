@@ -55,21 +55,23 @@
         };
       }
       // lib.optionalAttrs isLinux {
-        # COSMIC app / applet development (libcosmic, Rust). Use it from any project:
-        #   nix develop ~/MisguidedFramework#cosmic
-        # or let direnv load it on `cd`: put this in the project's .envrc, then `direnv allow`:
-        #   use flake ~/MisguidedFramework#cosmic
-        # Rust itself comes from rustup (misguided.langs.rust on Romina).
-        # libcosmicAppHook brings pkg-config plus everything libcosmic links against
-        # (Wayland, libxkbcommon, EGL/Vulkan, the X11 fallback) and sets the linker
-        # flags, so `cargo run` / `just run` work on NixOS.
-        cosmic = pkgs.mkShell {
-          nativeBuildInputs = with pkgs; [
-            libcosmicAppHook
-            just # COSMIC projects build with justfiles
-            cargo-generate # new project: cargo generate gh:pop-os/cosmic-app-template
+        # Working on the qtile desktop (modules/aspects/misguided/qtile/_config):
+        #   nix develop ~/MisguidedFramework#qtile
+        #   qtile check -c modules/aspects/misguided/qtile/_config/config.py
+        # Try a change in a window before rebuilding:
+        #   Xephyr :2 -screen 1600x900 -resizeable &
+        #   DISPLAY=:2 qtile start -c modules/aspects/misguided/qtile/_config/config.py
+        # The Wayland backend nests the same way, inside the running session:
+        #   qtile start -b wayland -c modules/aspects/misguided/qtile/_config/config.py
+        qtile = pkgs.mkShell {
+          packages = with pkgs; [
+            (python3.withPackages (p: [ p.qtile ]))
+            xorg-server # Xephyr
+            ruff # lint config.py
+            pyright
+            shellcheck # the scripts
+            rofi # the menus' .rasi files: rofi -dump-theme -theme <file>
           ];
-          buildInputs = [ pkgs.openssl ];
         };
       };
 

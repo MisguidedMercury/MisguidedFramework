@@ -1,0 +1,16 @@
+/* Kanagawa — rofi color variables. */
+
+* {
+    bg:          #1F1F28;
+    fg:          #DCD7BA;
+    accent:      #7e9cd8;
+    accent-2:    #7e9cd8;
+    border:      #7e9cd8;
+    urgent:      #ff5d62;
+    selected-fg: #DCD7BA;
+    entry-fg:    #ff9e3b;
+    prompt-fg:   #7e9cd8;
+    header:      #ff9e3b;
+
+    background-color: @bg;
+}

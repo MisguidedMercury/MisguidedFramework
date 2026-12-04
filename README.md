@@ -6,8 +6,8 @@ Every file under `modules/` is a module
 
 | Host | Was | Hardware | Role |
 |------|-----|----------|------|
-| `Romina` | Radahn | i7-11500H + RTX 3050 Ti laptop | Dev laptop, source of the lab. COSMIC, Zed, Flutter. LUKS passphrase at boot |
-| `Midra` | Malenia | Ryzen + Intel Arc desktop | COSMIC desktop + gaming (Steam). LUKS unlocked by TPM |
+| `Romina` | Radahn | i7-11500H + RTX 3050 Ti laptop | Dev laptop, source of the lab. qtile, Zed, Flutter. LUKS passphrase at boot |
+| `Midra` | Malenia | Ryzen + Intel Arc desktop | qtile desktop + gaming (Steam), same dev setup as Romina. LUKS unlocked by TPM |
 | `Metyr` | Morgott | x86_64 server | Homelab: Caddy, AdGuard, Immich, Jellyfin, Transmission, Syncthing… |
 | `Malenia` | Godrick | Raspberry Pi 5, 8 GB | Headless microvm.nix VM/container host |
 | `Rellana` | Mohg | Apple Silicon Mac | nix-darwin, shell + dev tools |
@@ -24,6 +24,7 @@ mcli switch               # apply changes on this machine
 mcli update               # update pinned inputs
 nix run .#write-flake     # after adding/changing any flake-file.inputs
 nix flake check           # evaluate every machine
+nix develop .#qtile       # qtile check, Xephyr: try desktop changes in a window
 mcli seed | sudo bash     # impermanence migration: copy this host's state into /persist
 ```
 
@@ -44,7 +45,8 @@ modules/
     misguided/                  every feature, as an aspect:
       base desktop server       roles (was hosts/common/*)
       disk impermanence         the shared Btrfs layout + root wipe + persistence collector
-      cosmic gaming tailscale
+      qtile/                    the desktop: qtile.nix, greeter.nix (LightDM), _config/ (-> ~/.config/qtile)
+      dev gaming tailscale      dev = Zed + languages + containers (Romina, Midra)
       server/                   ssh sops adguard caddy cloudflared syncthing transmission wireguard
       oci/                      immich jellyfin pgadmin
       virtualisation/           podman docker oci compose2nix microvm-host
@@ -114,8 +116,7 @@ Every machine is on Tailscale (`sudo tailscale up` once per machine).
 | iPhone → Metyr services | Safari / Immich / Jellyfin apps | `metyr:2283`, `metyr:8096`, … |
 | Romina, Midra → Transmission | Fragments (Tailscale only) | `metyr:9091` |
 
-COSMIC has no built-in remote desktop server yet, so there's no RDP into
-Romina or Midra for now.
+There's no remote desktop server on Romina or Midra; SSH in instead.
 
 ## Impermanence notes
 

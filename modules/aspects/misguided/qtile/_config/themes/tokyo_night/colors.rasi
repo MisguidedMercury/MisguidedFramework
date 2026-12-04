@@ -1,0 +1,16 @@
+/* Tokyo Night — rofi color variables. */
+
+* {
+    bg:          #1a1b26;
+    fg:          #c0caf5;
+    accent:      #7aa2f7;
+    accent-2:    #7aa2f7;
+    border:      #7aa2f7;
+    urgent:      #f7768e;
+    selected-fg: #c0caf5;
+    entry-fg:    #7dcfff;
+    prompt-fg:   #7aa2f7;
+    header:      #bb9af7;
+
+    background-color: @bg;
+}

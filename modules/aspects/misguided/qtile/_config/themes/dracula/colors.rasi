@@ -1,0 +1,16 @@
+/* Dracula — rofi color variables. */
+
+* {
+    bg:          #282a36;
+    fg:          #f8f8f2;
+    accent:      #bd93f9;
+    accent-2:    #bd93f9;
+    border:      #bd93f9;
+    urgent:      #ffb86c;
+    selected-fg: #f8f8f2;
+    entry-fg:    #ffb86c;
+    prompt-fg:   #bd93f9;
+    header:      #6272a4;
+
+    background-color: @bg;
+}

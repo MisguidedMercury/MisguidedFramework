@@ -22,22 +22,7 @@
       misguided.desktop
       misguided.disk
       misguided.impermanence
-      misguided.podman # local containers for dev work (also gives `docker`)
-
-      # mercury's extras on this machine (reach his home via host-aspects)
-      misguided.zed
-      misguided.flutter
-      misguided.langs.cpp
-      misguided.langs.docker
-      misguided.langs.js
-      misguided.langs.python
-      misguided.langs.rust
-      misguided.langs.web
-      misguided.devtools.containers
-      misguided.devtools.devbox
-      misguided.cli.openssl
-      misguided.cli.iperf
-      misguided.cli.nmap
+      misguided.dev # Zed, Flutter, languages, containers (same as Midra)
     ];
 
     nixos = {

@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# randr-watch — for the session (autostart): X turns nothing on by itself,
+# so a monitor plugged in after login is switched on here, at its own
+# best mode right of the others, and one unplugged that still holds its
+# place (some drivers keep it, and the mouse wanders into it) is switched
+# off. qtile then restarts to give each monitor its bar (config.py).
+# Only a monitor new since the last look is switched on: one turned off on
+# purpose (arandr, xrandr) stays off. Afterwards, once qtile is back,
+# picom is started again (with vsync it repaints non-stop after a display
+# change). Listens to xev's RandR events.
+
+connected() { xrandr --current | awk '$2 == "connected" { print $1 }' | sort; }
+
+seen=$(connected)
+
+settle() {
+    sleep 1
+    local now name right
+    now=$(connected)
+    # noted first: switching one on below sets off another round
+    echo "$now" > "$state"
+    # unplugged but still placed: off
+    xrandr --current | sed -nE 's/^(\S+) disconnected (primary )?[0-9]+x[0-9]+\+.*/\1/p' |
+        while read -r name; do xrandr --output "$name" --off; done
+    # plugged in since the last look: on, right of the rightmost one
+    for name in $(comm -13 <(echo "$seen") <(echo "$now")); do
+        right=$(xrandr --listactivemonitors | awk 'NR > 1 { split($3, g, "+"); split(g[1], w, "/"); print g[2] + w[1], $NF }' |
+            sort -n | tail -n 1 | cut -d' ' -f2)
+        if [ -n "$right" ]; then xrandr --output "$name" --auto --right-of "$right"
+        else xrandr --output "$name" --auto; fi
+    done
+    # after qtile's own restart (a second after the last change): picom
+    # going away while qtile starts up trips it
+    sleep 3
+    if pgrep -x -u "$(id -u)" picom >/dev/null; then
+        pkill -x -u "$(id -u)" picom
+        for _ in $(seq 1 30); do pgrep -x -u "$(id -u)" picom >/dev/null || break; sleep 0.1; done
+        picom --config "$HOME/.config/qtile/picom/picom.conf" -b
+    fi
+}
+
+# the last look, shared with the settle running in the background
+state=$(mktemp)
+trap 'rm -f "$state"' EXIT
+echo "$seen" > "$state"
+
+pending=
+xev -root -event randr | while read -r line; do
+    case $line in
+        RRScreenChangeNotify*|RRNotify*)
+            [ -n "$pending" ] && kill "$pending" 2>/dev/null
+            seen=$(cat "$state")
+            settle &
+            pending=$!
+            ;;
+    esac
+done

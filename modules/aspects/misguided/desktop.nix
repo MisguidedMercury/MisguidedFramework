@@ -1,7 +1,8 @@
-# misguided.desktop — the shared graphical desktop (Romina, Midra): COSMIC,
-# audio, printing, fonts and the everyday GUI apps (was
-# hosts/common/desktop.nix + modules/home/desktop.nix). COSMIC's own app list
-# lives in cosmic.nix — that's where you exclude what you don't use.
+# misguided.desktop — the shared graphical desktop (Romina, Midra): qtile
+# with the LightDM login screen, audio, printing, fonts and the everyday GUI apps
+# (was hosts/common/desktop.nix + modules/home/desktop.nix). The window
+# manager, its tools and the login screen live in qtile/ (misguided.qtile,
+# misguided.greeter).
 { inputs, misguided, ... }:
 {
   # Sidra — Apple Music desktop client. Not in nixpkgs. Left on its own
@@ -11,7 +12,7 @@
   misguided.desktop = {
     includes = [
       misguided.base
-      misguided.cosmic
+      misguided.qtile
     ];
 
     persist.directories = [

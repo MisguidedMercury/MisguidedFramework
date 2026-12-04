@@ -1,0 +1,16 @@
+/* Misguided — rofi color variables (from twilight-cabin.png). */
+
+* {
+    bg:          #0c1131;
+    fg:          #e6dcef;
+    accent:      #fd8a20;
+    accent-2:    #fd8a20;
+    border:      #fd8a20;
+    urgent:      #ff5c7a;
+    selected-fg: #e6dcef;
+    entry-fg:    #ed694f;
+    prompt-fg:   #fd8a20;
+    header:      #b98ce0;
+
+    background-color: @bg;
+}

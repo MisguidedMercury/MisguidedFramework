@@ -1,5 +1,6 @@
 # Midra (formerly Malenia) — desktop. AMD Ryzen + Intel Arc. Keeps the gaming stack.
-# COSMIC desktop; rebuilt from Romina with `mcli push Midra mercury@midra`.
+# qtile desktop, and the same dev setup as Romina; rebuilt from Romina with
+# `mcli push Midra mercury@midra`.
 { misguided, ... }:
 {
   den.hosts.x86_64-linux.Midra.settings.misguided.impermanence.wipeRootOnBoot = false; # MIGRATION dry run (guide, Phase B): delete to turn the wipe on
@@ -21,7 +22,7 @@
       misguided.impermanence
       misguided.gaming
       misguided.ssh # key-only SSH, so Romina can `mcli push Midra mercury@midra`
-      misguided.zed # editor; LSPs for the framework's own languages come with mercury
+      misguided.dev # Zed, Flutter, languages, containers (same as Romina)
     ];
 
     nixos =

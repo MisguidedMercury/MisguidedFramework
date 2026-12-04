@@ -1,0 +1,16 @@
+/* Eldritch — rofi color variables. */
+
+* {
+    bg:          #212337;
+    fg:          #ebfafa;
+    accent:      #37f499;
+    accent-2:    #37f499;
+    border:      #37f499;
+    urgent:      #f16c75;
+    selected-fg: #ebfafa;
+    entry-fg:    #a48cf2;
+    prompt-fg:   #37f499;
+    header:      #04d1f9;
+
+    background-color: @bg;
+}
