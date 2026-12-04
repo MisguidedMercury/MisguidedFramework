@@ -74,9 +74,60 @@
     };
 
     nixos =
-      { host, ... }:
+      {
+        config,
+        host,
+        pkgs,
+        ...
+      }:
+      let
+        persistedFiles = lib.concatMap (p: p.files) (
+          lib.filter (p: p.enable) (lib.attrValues config.environment.persistence)
+        );
+      in
       {
         imports = [ inputs.impermanence.nixosModules.impermanence ];
+
+        # Hand persisted FILES over to /persist. impermanence refuses to mount
+        # over a real file ("A file already exists at /etc/machine-id!"), and
+        # while a root has never been wiped (wipeRootOnBoot = false, or the
+        # first switch after turning impermanence on) the original files are
+        # still there: /etc/machine-id, the SSH host keys… Directories don't
+        # need this; a bind mount can sit on top of a full directory.
+        #
+        # For each persisted file that is still a real file on /: copy it into
+        # /persist if it isn't there yet, then remove the root copy if the two
+        # are identical, so persist-files can mount it. If they differ, nothing
+        # is touched and persist-files reports the conflict.
+        system.activationScripts.misguided-persist-handoff = lib.mkIf (persistedFiles != [ ]) {
+          deps = [ "createPersistentStorageDirs" ];
+          text = ''
+            misguided_handoff() {
+              local live="$1" kept="$2"
+              [ -s "$live" ] && [ ! -L "$live" ] || return 0
+              ${pkgs.util-linux}/bin/findmnt "$live" >/dev/null && return 0
+              if [ ! -e "$kept" ]; then
+                mkdir -p "$(dirname "$kept")"
+                cp -a "$live" "$kept"
+                echo "misguided: copied $live to $kept"
+              fi
+              if ${pkgs.diffutils}/bin/cmp -s "$live" "$kept"; then
+                rm -f "$live"
+              else
+                echo "misguided: $live and $kept differ; keep the right one, delete the other, then rebuild." >&2
+              fi
+            }
+            ${lib.concatMapStrings (
+              f:
+              "misguided_handoff ${lib.escapeShellArg f.filePath} ${
+                lib.escapeShellArg (f.persistentStoragePath + f.filePath)
+              }\n"
+            ) persistedFiles}
+          '';
+        };
+        system.activationScripts.persist-files = lib.mkIf (persistedFiles != [ ]) {
+          deps = [ "misguided-persist-handoff" ];
+        };
 
         assertions = [
           {
