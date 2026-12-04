@@ -23,7 +23,35 @@
     ];
 
     nixos =
-      { pkgs, ... }:
+      { lib, pkgs, ... }:
+      let
+        # TEMPORARY — Discord 1.0.170+ crashes at start on NixOS with "Cannot
+        # find module 'discord_desktop_core'": the new updater only loads
+        # modules from build_info.json's `localModulesRoot`, which nixpkgs
+        # doesn't set yet (NixOS/nixpkgs#587050, fix in #596428). Set it to
+        # the package's own modules (and keep the updater off), as reported
+        # working in that issue. Applies only to the affected versions; delete
+        # this block once the nixpkgs fix is in your lock.
+        discord =
+          if pkgs.discord ? unwrappedDiscord && lib.versionAtLeast pkgs.discord.version "1.0.170" then
+            pkgs.discord.override {
+              unwrappedDiscord = pkgs.discord.unwrappedDiscord.overrideAttrs (old: {
+                nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.jq ];
+                postInstall = (old.postInstall or "") + ''
+                  for app in $out/opt/*/; do
+                    info="''${app}resources/build_info.json"
+                    [ -f "$info" ] || continue
+                    jq --arg root "''${app}modules" \
+                      '. + { disableUpdater: true, localModulesRoot: $root }' \
+                      "$info" > build_info.json.patched
+                    install -m444 build_info.json.patched "$info"
+                  done
+                '';
+              });
+            }
+          else
+            pkgs.discord;
+      in
       {
         # Audio / Printing
         services.printing.enable = true;
@@ -73,8 +101,8 @@
 
         environment.systemPackages = [
           pkgs.unrar
-          pkgs.discord
-          pkgs.fragments # torrents — Preferences → connect to Metyr's Transmission (port 9091)
+          discord
+          pkgs.fragments # torrents — Preferences → connect to metyr:9091 (over Tailscale)
           inputs.sidra.packages.${pkgs.stdenv.hostPlatform.system}.default # Apple Music
         ];
       };
