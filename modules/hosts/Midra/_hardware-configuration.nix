@@ -1,5 +1,5 @@
 # Midra hardware (AMD CPU + Intel Arc). Filesystems and swap are NOT here —
-# Disko owns them (./disko.nix). To regenerate on the real machine:
+# Disko owns them (misguided.disk). To regenerate on the real machine:
 #   sudo nixos-generate-config --no-filesystems --show-hardware-config
 {
   config,

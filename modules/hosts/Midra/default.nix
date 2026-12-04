@@ -8,6 +8,8 @@
     device = "/dev/nvme0n1"; # check with `lsblk`
     # Still encrypted, but the TPM unlocks it at boot, so Midra can be rebooted
     # remotely. Romina (travels) is the only machine that asks for a passphrase.
+    # Protects a pulled disk, not a stolen machine: no Secure Boot yet (see
+    # tpmUnlock in aspects/misguided/disk.nix).
     # One-time, on Midra:  sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/luks
     tpmUnlock = true;
   };

@@ -1,7 +1,7 @@
 # Metyr hardware — PLACEHOLDER (generic x86_64 box with an NVMe/SATA disk).
 # Replace on the real machine before installing:
 #   sudo nixos-generate-config --no-filesystems --show-hardware-config
-# (--no-filesystems because Disko owns them — see ./disko.nix.)
+# (--no-filesystems because Disko owns them — see misguided.disk.)
 {
   config,
   lib,

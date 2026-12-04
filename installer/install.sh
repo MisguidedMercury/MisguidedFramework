@@ -9,7 +9,7 @@ set -euo pipefail
 #   [flake]  path or URI of the Misguided Framework flake (default: current directory)
 #
 # Run it from the NixOS live ISO, inside a clone of the repo:
-#   git clone https://github.com/MercNetwork/MisguidedFramework ~/MisguidedFramework && cd ~/MisguidedFramework
+#   git clone https://github.com/MisguidedMercury/MisguidedFramework ~/MisguidedFramework && cd ~/MisguidedFramework
 #   sudo nix --extra-experimental-features "nix-command flakes" run .#install -- Romina
 #
 # Malenia (Pi 5) is installed remotely instead:  mcli deploy Malenia root@<pi-ip>
@@ -104,7 +104,7 @@ if [ -d "${FLAKE}" ] && [ ! -e "${TARGET}" ]; then
   echo "    Repo copied to /home/${USER_NAME}/MisguidedFramework"
 else
   echo "    Skipped (flake is not a local directory, or ${TARGET} exists)."
-  echo "    After first boot: git clone https://github.com/MercNetwork/MisguidedFramework ~/MisguidedFramework"
+  echo "    After first boot: git clone https://github.com/MisguidedMercury/MisguidedFramework ~/MisguidedFramework"
 fi
 
 echo "--> [6/6] Done."

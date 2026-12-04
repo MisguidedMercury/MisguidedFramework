@@ -47,8 +47,11 @@
           Unlock LUKS with the machine's TPM chip instead of a passphrase at boot
           (the passphrase keeps working as a fallback). Needs a one-time
           `sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/luks`
-          on the machine. For machines that stay home: anyone holding the whole
-          machine gets to the login screen; the disk alone stays unreadable.
+          on the machine. For machines that stay home. The disk alone stays
+          unreadable, but PCR 7 only records the Secure Boot state: without
+          Secure Boot (e.g. lanzaboote) it does not cover the kernel or initrd
+          on the unencrypted ESP, so someone holding the whole machine could
+          boot a modified initrd and have the TPM release the key.
         '';
       };
 
