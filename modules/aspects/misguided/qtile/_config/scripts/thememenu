@@ -2,23 +2,23 @@
 
 # thememenu — the Misguided qtile theme switcher.
 # Reads themes from ~/.config/qtile/themes/<name>/ (the folders with a
-# theme.conf) and swaps the bar's and rofi's colors, kitty, GTK and icons,
-# dunst and the wallpaper, then restarts qtile so the bar picks up the new
-# colors. Outside a session (Home Manager's activation) it only writes the
+# theme.conf) and swaps the bar's and rofi's colors, Foot's colors, GTK and
+# icons, dunst and the wallpaper, then restarts qtile (X11) or reloads its
+# config (Wayland) so the bar picks up the new colors. Outside a session (Home Manager's activation) it only writes the
 # files.
 #
 # ~/.config/qtile comes read-only from the Nix store, so everything a switch
 # writes lives in the state folder, ~/.local/state/misguided-qtile/:
 #   current_theme  colors.ini  colors.rasi  strip.rasi  dunstrc
-#   wallpaper (a link into ~/Pictures/Wallpapers)  kitty/
+#   foot-colors.ini  wallpaper (a link into ~/Pictures/Wallpapers)
 #
 # Usage: thememenu [-f] [theme-name]   (no name = rofi picker; -f applies
 #        the theme even when it is the current one)
 #        thememenu --seed              (write the saved theme's files — or
 #        the default's, GitHub Dark — without touching a running session)
 #        thememenu --state             (only repair the state folder's fixed
-#        parts, e.g. kitty's config; run on every rebuild. A saved theme
-#        that no longer exists is replaced by the default.)
+#        parts; run on every rebuild. A saved theme that no longer exists
+#        is replaced by the default.)
 
 set -u
 
@@ -36,7 +36,7 @@ DUNST_TEMPLATE="$QTILE_DIR/dunst/dunstrc"
 DUNSTRC="$STATE/dunstrc"
 WALLPAPER_DIR="$HOME/Pictures/Wallpapers"
 WALLPAPER_LINK="$STATE/wallpaper"
-KITTY_DIR="$STATE/kitty"
+FOOT_COLORS="$STATE/foot-colors.ini"
 
 GTK3_CONF="$HOME/.config/gtk-3.0/settings.ini"
 XSETTINGSD_CONF="$HOME/.xsettingsd"
@@ -83,24 +83,22 @@ set_line() {
     fi
 }
 
-# The state folder's fixed parts: kitty's session config reads the shipped
-# kitty.conf, then the theme's colors (current-theme.conf, written below).
-# The colors' include sits between kitty's own theme markers, so its theme
-# kitten (step 2) edits that block in place instead of adding a second
-# include, which kitty refuses. Rewritten every run, so a file with a
-# duplicate include from before is repaired too.
+# The state folder's fixed parts. Foot's config includes foot-colors.ini, so
+# it must exist; a saved theme whose colors were never written (an upgrade
+# from kitty) gets them here. The kitty session config of earlier versions
+# is ours and no longer used: removed.
 ensure_state() {
-    mkdir -p "$STATE" "$KITTY_DIR"
-    rm -f "$KITTY_DIR/kitty.conf"
-    printf '%s\n' \
-        "# written by the Misguided theme switcher: the shipped config, then the theme" \
-        "include ~/.config/qtile/kitty/kitty.conf" \
-        "" \
-        "# BEGIN_KITTY_THEME" \
-        "include current-theme.conf" \
-        "# END_KITTY_THEME" > "$KITTY_DIR/kitty.conf"
-    ln -sfn "$QTILE_DIR/kitty/themes" "$KITTY_DIR/themes"
-    [ -f "$KITTY_DIR/current-theme.conf" ] || : > "$KITTY_DIR/current-theme.conf"
+    mkdir -p "$STATE"
+    rm -rf "$STATE/kitty"
+    if [ ! -s "$FOOT_COLORS" ]; then
+        local saved
+        saved=$(cat "$ACTIVE_THEME_FILE" 2>/dev/null || true)
+        if [ -n "$saved" ] && [ -f "$THEMES_DIR/$saved/foot.ini" ]; then
+            put "$THEMES_DIR/$saved/foot.ini" "$FOOT_COLORS"
+        else
+            : > "$FOOT_COLORS"
+        fi
+    fi
 }
 
 # qtile answering on this display, not just any session: run from Home
@@ -190,23 +188,9 @@ put "$THEME_DIR/colors.rasi" "$ACTIVE_ROFI_COLORS"
 [ -f "$THEME_DIR/strip.rasi" ] && put "$THEME_DIR/strip.rasi" "$ROFI_STRIP"
 bg=$(cfg_get "$ACTIVE_COLORS_INI" background)
 
-# 2. Kitty — the session's own config dir (config.py exports
-#    KITTY_CONFIG_DIRECTORY), so ~/.config/kitty is never touched. A scheme
-#    shipped in kitty/themes/ (GitHub Dark, Aura, Trapped in Amber) is
-#    copied in directly and works offline; any other name goes through
-#    kitty's theme kitten (it downloads its theme list once). Running kittys
-#    re-read their config on SIGUSR1.
-export KITTY_CONFIG_DIRECTORY="$KITTY_DIR"
-kitty_theme=$(cfg_get "$CONF" kitty)
-if [ -n "$kitty_theme" ]; then
-    local_theme=$(grep -lx "## name: $kitty_theme" "$QTILE_DIR"/kitty/themes/*.conf 2>/dev/null | head -n 1)
-    if [ -n "$local_theme" ]; then
-        put "$local_theme" "$KITTY_DIR/current-theme.conf"
-        session && pkill -USR1 -x kitty 2>/dev/null
-    elif command -v kitty >/dev/null 2>&1; then
-        kitty +kitten themes --cache-age=1000 --reload-in=all "$kitty_theme" </dev/null >/dev/null 2>&1 || true
-    fi
-fi
+# 2. Foot — its config includes this file. Foot reads colors when a window
+#    opens, so new terminals take the theme; open ones keep theirs.
+[ -f "$THEME_DIR/foot.ini" ] && put "$THEME_DIR/foot.ini" "$FOOT_COLORS"
 
 # 3. GTK + icons. A set that isn't installed keeps the one in use.
 gtk=$(cfg_get "$CONF" gtk)

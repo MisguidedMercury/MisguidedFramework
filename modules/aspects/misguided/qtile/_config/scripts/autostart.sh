@@ -14,6 +14,14 @@ STATE="$HOME/.local/state/misguided-qtile"
 # Password prompts for admin tasks (a wrapper misguided.qtile puts on PATH)
 misguided-polkit-agent &
 
+if [ "$BACKEND" = wayland ]; then
+	# Tell D-Bus and systemd where the display is: portals (file pickers,
+	# screen sharing) and anything D-Bus starts need it.
+	dbus-update-activation-environment --systemd \
+		WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
+	# monitors: arrange them with wdisplays; qtile follows plug/unplug itself
+fi
+
 if [ "$BACKEND" = x11 ]; then
 	# monitor layout saved in arandr (Layout > Save As, as default.sh)
 	[ -x "$HOME/.screenlayout/default.sh" ] && "$HOME/.screenlayout/default.sh"

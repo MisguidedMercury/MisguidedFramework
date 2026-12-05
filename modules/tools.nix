@@ -58,11 +58,11 @@
         # Working on the qtile desktop (modules/aspects/misguided/qtile/_config):
         #   nix develop ~/MisguidedFramework#qtile
         #   qtile check -c modules/aspects/misguided/qtile/_config/config.py
-        # Try a change in a window before rebuilding:
-        #   Xephyr :2 -screen 1600x900 -resizeable &
-        #   DISPLAY=:2 qtile start -c modules/aspects/misguided/qtile/_config/config.py
-        # The Wayland backend nests the same way, inside the running session:
+        # Try a change in a window, inside the running session, before rebuilding:
         #   qtile start -b wayland -c modules/aspects/misguided/qtile/_config/config.py
+        # The X11 backend nests in Xephyr:
+        #   Xephyr :2 -screen 1600x900 -resizeable &
+        #   DISPLAY=:2 qtile start -b x11 -c modules/aspects/misguided/qtile/_config/config.py
         qtile = pkgs.mkShell {
           packages = with pkgs; [
             (python3.withPackages (p: [ p.qtile ]))

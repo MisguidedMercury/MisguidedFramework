@@ -16,9 +16,9 @@ from colors import *
 
 
 # ─── Backend ──────────────────────────────────────────────────────────
-# The same config runs under X11 today and under qtile's Wayland backend
-# later (settings.misguided.qtile.backend). Everything that differs between
-# the two goes through WAYLAND below, so the Wayland work stays in one place.
+# The session is Wayland (settings.misguided.qtile.backend, default
+# "wayland"); X11 still works when a host picks it. Everything that differs
+# between the two goes through WAYLAND below.
 def _backend():
     name = getattr(getattr(qtile, "core", None), "name", None)
     if name:
@@ -32,14 +32,10 @@ WAYLAND = _backend() == "wayland"
 QTILE_DIR = os.path.expanduser("~/.config/qtile")
 scripts = QTILE_DIR + "/scripts/"
 
-# Session-local kitty config — the theme switcher writes its palette there
-# (in the state folder: ~/.config/qtile is read-only); ~/.config/kitty stays
-# untouched. Set here because qtile itself launches the terminal
-# (lazy.spawn), so this is the environment kitty inherits.
-os.environ["KITTY_CONFIG_DIRECTORY"] = os.path.join(STATE_DIR, "kitty")
 
 # ─── Scaling ──────────────────────────────────────────────────────────
-# Xft.dpi is the one size every X11 app agrees on. Without it kitty and Zed
+# X11 only (Wayland apps all use the output's scale, 1 = 100%).
+# Xft.dpi is the one size every X11 app agrees on. Without it terminals and Zed
 # go by the panel's physical DPI (~141 on Romina's 15.6" 1080p) and come out
 # about 1.5x bigger than Firefox and the GTK apps, which assume 96. 96 = 100%.
 # Qtile doesn't scale, and apps are launched by qtile itself (lazy.spawn),
@@ -222,7 +218,7 @@ def autostart():
 
 
 mod = "mod4"
-terminal = "kitty"
+terminal = "foot" if WAYLAND else "xterm"  # foot is Wayland-only
 browser = "firefox"
 editor = "zeditor"
 launcher = "rofi -show drun -theme ~/.config/qtile/rofi/config.rasi"
@@ -337,8 +333,9 @@ group_numbers = {g.name: g.label for g in groups}
 
 # Define scratchpads
 groups.append(ScratchPad("scratchpad", [
-    DropDown("terminal", "kitty", width=0.6, height=0.6, x=0.2, y=0.02),
-    DropDown("audio", "kitty --class audio -e pulsemixer", width=0.5, height=0.5, x=0.25, y=0.02),
+    DropDown("terminal", terminal, width=0.6, height=0.6, x=0.2, y=0.02),
+    DropDown("audio", ("foot --app-id=audio pulsemixer" if WAYLAND else "xterm -class audio -e pulsemixer"),
+             width=0.5, height=0.5, x=0.25, y=0.02),
 ]))
 
 

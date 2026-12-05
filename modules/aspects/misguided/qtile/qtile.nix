@@ -1,21 +1,23 @@
 # misguided.qtile — the qtile desktop (Romina, Midra), adapted from
-# JustAGuyLinux's qtile setup: a top bar, rofi menus, dunst, picom and a
+# JustAGuyLinux's qtile setup: a top bar, rofi menus, dunst, Foot and a
 # theme switcher (Super + Shift + t) whose default theme is GitHub Dark, over
 # Wallpapers/firewatch.jpg. Login screen: misguided.greeter (LightDM, with that
 # wallpaper).
 #
 #   _config/            -> ~/.config/qtile (read-only, from the Nix store)
+#   _config/foot/foot.ini -> ~/.config/foot/foot.ini
 #   ~/.local/state/misguided-qtile/   what the theme switcher writes
 #
 # Edit the files in _config/ and rebuild; `nix develop .#qtile` has
-# `qtile check` and Xephyr for trying changes in a window first.
+# `qtile check`, and `qtile start -b wayland` opens a nested session in a
+# window for trying changes first.
 #
-# Backend: X11 today. `settings.misguided.qtile.backend` on a host picks
-# "x11", "wayland" or "both" (which tools get installed; qtile ships both
-# sessions, and the login screen preselects "qtile", the X11 one). The config
-# already branches on the backend (config.py's WAYLAND), and the Wayland
-# tools are installed when it's in use; the X11-only parts (picom,
-# xsettingsd, randr-watch, the X tray) simply don't start there.
+# Backend: Wayland. `settings.misguided.qtile.backend` on a host picks
+# "wayland" (default), "x11" or "both"; that decides the sessions LightDM
+# offers ("Qtile (Wayland)" / "Qtile (X11)") and the tools installed. The
+# config branches on the backend (config.py's WAYLAND): picom, xsettingsd,
+# randr-watch and the X tray are X11-only, and Foot is Wayland-only (X11
+# falls back to xterm).
 { lib, misguided, ... }:
 {
   misguided.qtile = {
@@ -27,7 +29,7 @@
         "wayland"
         "both"
       ];
-      default = "x11";
+      default = "wayland";
       description = ''
         Which qtile backend(s) this host is set up for: X11, Wayland, or both.
       '';
@@ -38,6 +40,24 @@
       let
         backend = host.settings.misguided.qtile.backend;
         wayland = backend != "x11";
+        x11 = backend != "wayland";
+
+        qtile = pkgs.python3Packages.qtile; # psutil, dbus-fast and wlroots come with it
+
+        # LightDM's session list. qtile ships two identical "Qtile" entries
+        # (X11 and Wayland, same name), so these replace them: named, and
+        # with the backend spelled out.
+        session =
+          kind: name: backendName:
+          (pkgs.writeTextDir "share/${kind}/qtile-${backendName}.desktop" ''
+            [Desktop Entry]
+            Name=${name}
+            Comment=Qtile on ${backendName}
+            Exec=${qtile}/bin/qtile start -b ${backendName}
+            Type=Application
+            DesktopNames=qtile
+          '').overrideAttrs
+            { passthru.providedSessions = [ "qtile-${backendName}" ]; };
 
         # GTK and icon themes the theme switcher's themes name
         orchis = [
@@ -56,15 +76,19 @@
         # --- the session ---
         services.xserver = {
           enable = true; # LightDM's greeter runs on X, whatever the session
-          # Report 96 DPI, not the panel's physical one, so apps that ask the
-          # X server (and the login screen) match Firefox's size. config.py's
-          # XFT_DPI is the session-side half of this.
+          # Report 96 DPI, not the panel's physical one, so the login screen
+          # (and X11 sessions) match Firefox's size. config.py's XFT_DPI is
+          # the X11 session's half of this.
           dpi = 96;
           xkb.layout = "us";
-          windowManager.qtile.enable = true; # psutil + dbus-fast come with it
         };
-        services.displayManager.defaultSession = "qtile";
-        services.libinput.enable = true; # touchpads: tap-to-click etc. under X11
+        services.displayManager = {
+          sessionPackages =
+            lib.optional wayland (session "wayland-sessions" "Qtile (Wayland)" "wayland")
+            ++ lib.optional x11 (session "xsessions" "Qtile (X11)" "x11");
+          defaultSession = if wayland then "qtile-wayland" else "qtile-x11";
+        };
+        services.libinput.enable = true; # touchpads under X11 (Wayland: config.py's wl_input_rules)
 
         # --- desktop services (a full DE would bring these along) ---
         programs.dconf.enable = true; # gsettings: the dark preference, GTK theme
@@ -88,6 +112,13 @@
           enable = true;
           extraPortals = [ pkgs.xdg-desktop-portal-gtk ] ++ lib.optional wayland pkgs.xdg-desktop-portal-wlr;
           config.common.default = [ "gtk" ];
+          # screen sharing and screenshots under Wayland go through wlroots'
+          # portal (XDG_CURRENT_DESKTOP=qtile, from the session's DesktopNames)
+          config.qtile = lib.mkIf wayland {
+            default = [ "gtk" ];
+            "org.freedesktop.impl.portal.ScreenCast" = [ "wlr" ];
+            "org.freedesktop.impl.portal.Screenshot" = [ "wlr" ];
+          };
         };
 
         programs.thunar = {
@@ -109,21 +140,26 @@
         environment.sessionVariables = {
           XCURSOR_THEME = "Adwaita";
           XCURSOR_SIZE = "24";
+        }
+        // lib.optionalAttrs wayland {
+          NIXOS_OZONE_WL = "1"; # Electron/Chromium apps on Wayland, not XWayland
+          QT_QPA_PLATFORM = "wayland;xcb";
+          _JAVA_AWT_WM_NONREPARENTING = "1"; # Java GUIs under a tiling compositor
         };
 
         fonts.packages = with pkgs; [
-          nerd-fonts.roboto-mono # the bar, kitty, dunst
+          nerd-fonts.roboto-mono # the bar, Foot, dunst
           inter # rofi, the taskbar
         ];
 
         environment.systemPackages =
           with pkgs;
           [
-            # the desktop: menus, notifications, terminal
-            rofi
+            # the desktop: qtile, menus, notifications
+            qtile
+            rofi # 2.x: native Wayland
             dunst
             libnotify
-            kitty
             polkitAgent
             networkmanagerapplet
             gsimplecal # the bar's calendar
@@ -149,7 +185,8 @@
             icons.schemes
           ]
           # X11: compositor, live GTK theme changes, monitors, screenshots
-          ++ lib.optionals (backend != "wayland") [
+          ++ lib.optionals x11 [
+            xterm # the X11 session's terminal (Foot is Wayland-only)
             picom
             xsettingsd
             arandr
@@ -159,13 +196,15 @@
             xset # the bar's Caps Lock
             xrdb # the HiDPI block in config.py
           ]
-          # Wayland: screenshots, clipboard, outputs
+          # Wayland: terminal, X apps (Steam…), screenshots, clipboard, monitors
           ++ lib.optionals wayland [
+            foot
             xwayland
             grim
             slurp
             wl-clipboard
             wlr-randr
+            wdisplays # arrange monitors
           ];
       };
 
@@ -189,6 +228,7 @@
           source = ./_config;
           recursive = true;
         };
+        xdg.configFile."foot/foot.ini".source = ./_config/foot/foot.ini;
 
         # The theme switcher's state: written once (GitHub Dark), then left
         # to the switcher. `thememenu --seed` only writes files; nothing in a
