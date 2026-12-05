@@ -38,16 +38,24 @@ scripts = QTILE_DIR + "/scripts/"
 # (lazy.spawn), so this is the environment kitty inherits.
 os.environ["KITTY_CONFIG_DIRECTORY"] = os.path.join(STATE_DIR, "kitty")
 
-# ─── HiDPI / 4K displays ──────────────────────────────────────────────
+# ─── Scaling ──────────────────────────────────────────────────────────
+# Xft.dpi is the one size every X11 app agrees on. Without it kitty and Zed
+# go by the panel's physical DPI (~141 on Romina's 15.6" 1080p) and come out
+# about 1.5x bigger than Firefox and the GTK apps, which assume 96. 96 = 100%.
 # Qtile doesn't scale, and apps are launched by qtile itself (lazy.spawn),
-# not by autostart.sh — so scaling has to be set here, in qtile's own
-# environment, for those apps to inherit it. If type is tiny on a 4K
-# screen, uncomment this block and restart qtile.
-#
-# Values give ~200%. For ~150% use Xft.dpi 144, drop GDK_SCALE, and set the
-# cursor sizes to 36.
-# subprocess.run(["xrdb", "-merge"], text=True,
-#                input="Xft.dpi: 192\nXcursor.size: 48\n")  # X apps, fonts + cursor
+# so this is set here, in qtile's own environment, for them to inherit.
+XFT_DPI = 96
+if not WAYLAND:
+    try:
+        subprocess.run(["xrdb", "-merge"], text=True, timeout=2,
+                       input=f"Xft.dpi: {XFT_DPI}\n")
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+# HiDPI / 4K: if type is tiny, set XFT_DPI to 192 (~200%) and uncomment the
+# lines below, then restart qtile. For ~150% use 144, drop GDK_SCALE, and set
+# the cursor size to 36.
+# subprocess.run(["xrdb", "-merge"], text=True, input="Xcursor.size: 48\n")
 # os.environ["GDK_SCALE"] = "2"          # GTK app widgets (thunar, zed)
 # os.environ["GDK_DPI_SCALE"] = "0.5"    # cancel GTK's double font scaling
 # os.environ["QT_AUTO_SCREEN_SCALE_FACTOR"] = "1"   # Qt apps follow Xft.dpi

@@ -56,6 +56,10 @@
         # --- the session ---
         services.xserver = {
           enable = true; # LightDM's greeter runs on X, whatever the session
+          # Report 96 DPI, not the panel's physical one, so apps that ask the
+          # X server (and the login screen) match Firefox's size. config.py's
+          # XFT_DPI is the session-side half of this.
+          dpi = 96;
           xkb.layout = "us";
           windowManager.qtile.enable = true; # psutil + dbus-fast come with it
         };

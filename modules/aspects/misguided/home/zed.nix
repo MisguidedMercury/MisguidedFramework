@@ -56,8 +56,8 @@
               dark = "One Dark";
             };
             buffer_font_family = "JetBrains Mono";
-            buffer_font_size = 15;
-            ui_font_size = 16;
+            buffer_font_size = 14;
+            ui_font_size = 15;
 
             load_direnv = "shell_hook";
             format_on_save = "on";
