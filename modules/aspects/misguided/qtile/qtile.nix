@@ -194,10 +194,14 @@
         # the switcher. `thememenu --seed` only writes files; nothing in a
         # running session is touched.
         home.activation.misguidedQtileTheme = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+          # first time: the whole theme; after that: repair the fixed parts
           if [ ! -f "$HOME/.local/state/misguided-qtile/current_theme" ]; then
-            run ${pkgs.coreutils}/bin/env PATH="${tools}:$PATH" \
-              "$HOME/.config/qtile/scripts/thememenu" --seed || true
+            mode=--seed
+          else
+            mode=--state
           fi
+          run ${pkgs.coreutils}/bin/env PATH="${tools}:$PATH" \
+            "$HOME/.config/qtile/scripts/thememenu" "$mode" || true
         '';
       };
   };

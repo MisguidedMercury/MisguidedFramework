@@ -16,6 +16,8 @@
 #        the theme even when it is the current one)
 #        thememenu --seed              (write the saved theme's files — or
 #        Misguided's — without touching a running session)
+#        thememenu --state             (only repair the state folder's fixed
+#        parts, e.g. kitty's config; run on every rebuild)
 
 set -u
 
@@ -82,15 +84,20 @@ set_line() {
 
 # The state folder's fixed parts: kitty's session config reads the shipped
 # kitty.conf, then the theme's colors (current-theme.conf, written below).
+# The colors' include sits between kitty's own theme markers, so its theme
+# kitten (step 2) edits that block in place instead of adding a second
+# include, which kitty refuses. Rewritten every run, so a file with a
+# duplicate include from before is repaired too.
 ensure_state() {
     mkdir -p "$STATE" "$KITTY_DIR"
-    if [ ! -f "$KITTY_DIR/kitty.conf" ] || [ -L "$KITTY_DIR/kitty.conf" ]; then
-        rm -f "$KITTY_DIR/kitty.conf"
-        printf '%s\n' \
-            "# written by the Misguided theme switcher: the shipped config, then the theme" \
-            "include ~/.config/qtile/kitty/kitty.conf" \
-            "include current-theme.conf" > "$KITTY_DIR/kitty.conf"
-    fi
+    rm -f "$KITTY_DIR/kitty.conf"
+    printf '%s\n' \
+        "# written by the Misguided theme switcher: the shipped config, then the theme" \
+        "include ~/.config/qtile/kitty/kitty.conf" \
+        "" \
+        "# BEGIN_KITTY_THEME" \
+        "include current-theme.conf" \
+        "# END_KITTY_THEME" > "$KITTY_DIR/kitty.conf"
     ln -sfn "$QTILE_DIR/kitty/themes" "$KITTY_DIR/themes"
     [ -f "$KITTY_DIR/current-theme.conf" ] || : > "$KITTY_DIR/current-theme.conf"
 }
@@ -135,6 +142,7 @@ seed=false
 case "${1:-}" in
     -f) force=true; shift ;;
     --seed) seed=true; force=true; shift ;;
+    --state) ensure_state; exit 0 ;;
 esac
 
 ensure_state
