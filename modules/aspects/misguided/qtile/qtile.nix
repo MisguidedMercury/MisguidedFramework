@@ -45,22 +45,7 @@
           (pkgs.orchis-theme.override { tweaks = [ "nord" ]; })
           (pkgs.orchis-theme.override { tweaks = [ "dracula" ]; })
         ];
-        colloid = pkgs.colloid-icon-theme.override {
-          schemeVariants = [
-            "default"
-            "catppuccin"
-            "dracula"
-            "everforest"
-            "gruvbox"
-            "nord"
-          ];
-          colorVariants = [
-            "default"
-            "orange"
-            "pink"
-            "purple"
-          ];
-        };
+        icons = import ./_icons.nix pkgs;
 
         # autostart.sh starts the polkit agent by this name on either backend
         polkitAgent = pkgs.writeShellScriptBin "misguided-polkit-agent" ''
@@ -155,7 +140,10 @@
             xdg-user-dirs
           ]
           ++ orchis
-          ++ [ colloid ]
+          ++ [
+            icons.colors
+            icons.schemes
+          ]
           # X11: compositor, live GTK theme changes, monitors, screenshots
           ++ lib.optionals (backend != "wayland") [
             picom

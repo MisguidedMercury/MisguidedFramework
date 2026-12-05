@@ -20,7 +20,7 @@
           };
           iconTheme = {
             name = "Colloid-Purple-Dark";
-            package = pkgs.colloid-icon-theme.override { colorVariants = [ "purple" ]; };
+            package = (import ./_icons.nix pkgs).colors; # the desktop's build
           };
           cursorTheme = {
             name = "Adwaita";
