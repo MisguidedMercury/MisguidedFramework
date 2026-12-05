@@ -62,7 +62,7 @@
     starship.homeManager = {
       programs.starship = {
         enable = true;
-        presets = ["gruvbox-rainbow"];
+        presets = ["nerd-font-symbols"];
         settings = {
           add_newline = false;
           hostname.ssh_only = false;
