@@ -1,6 +1,6 @@
 # misguided.devtools.<name> — developer tools beyond the languages.
 #
-#   containers   lazydocker, docker LSPs/linters, distrobox
+#   containers   lazydocker, docker LSPs, distrobox (hadolint: misguided.langs.docker)
 #   devbox       per-project Nix shells without writing Nix
 #   dbeaver      DBeaver database client
 #   postman      Postman API client
@@ -14,7 +14,6 @@
           docker-credential-helpers
           docker-language-server
           docker-compose-language-service
-          hadolint
           distrobox
         ];
       };

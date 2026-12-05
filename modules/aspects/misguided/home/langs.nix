@@ -18,7 +18,17 @@ let
       pkgs = p: [ p.clang-tools ]; # clangd + clang-format
     };
     docker = {
-      pkgs = p: [ p.dockerfile-language-server p.docker-compose-language-service p.hadolint ];
+      # hadolint: nixpkgs' build is broken (its Haskell dependency `spdx` fails
+      # to configure), so `hadolint` runs the official image through podman.
+      # Put p.hadolint back here once `nix build nixpkgs#hadolint` works again.
+      pkgs = p: [
+        p.dockerfile-language-server
+        p.docker-compose-language-service
+        (p.writeShellScriptBin "hadolint" ''
+          exec podman run --rm -i -v "$PWD:$PWD:ro" -w "$PWD" \
+            docker.io/hadolint/hadolint:latest hadolint "$@"
+        '')
+      ];
       zed = [ "dockerfile" "docker-compose" ];
     };
     go = {
