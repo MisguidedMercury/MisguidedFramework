@@ -179,7 +179,7 @@
             };
           };
           modules = [
-        "break",
+        "break"
         {
             "type": "custom",
             "format": "\u001b[90m┌──────────────────────Hardware──────────────────────┐"
