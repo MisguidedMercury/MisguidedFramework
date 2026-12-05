@@ -1,7 +1,8 @@
 # The active theme's palette. ~/.config/qtile is read-only (it comes from the
 # Nix store), so the theme switcher (scripts/thememenu) copies the chosen
 # theme's colors.ini into the state folder, ~/.local/state/misguided-qtile/,
-# before it restarts qtile. A missing file or key falls back to Misguided.
+# before it restarts qtile. A missing file or key falls back to GitHub Dark,
+# the default theme.
 
 import configparser
 import os
@@ -9,14 +10,14 @@ import os
 STATE_DIR = os.path.expanduser("~/.local/state/misguided-qtile")
 
 DEFAULTS = {
-    "background": "#0c1131",
-    "background-alt": "#28275e",
-    "foreground": "#e6dcef",
-    "primary": "#fd8a20",
-    "secondary": "#b98ce0",
-    "alert": "#ff5c7a",
-    "disabled": "#4f3265",
-    "border": "#352a5f",
+    "background": "#0d1117",
+    "background-alt": "#2f363d",
+    "foreground": "#d0d7de",
+    "primary": "#58a6ff",
+    "secondary": "#bc8cff",
+    "alert": "#f85149",
+    "disabled": "#4e5b55",
+    "border": "#30363d",
 }
 
 

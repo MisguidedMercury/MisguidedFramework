@@ -16,7 +16,7 @@ try:
         colors = dict(re.findall(r"^\s*([\w-]+):\s*(#[0-9a-fA-F]{6})", f.read(), re.M))
 except OSError:
     pass
-ACCENT = colors.get("accent", "#fd8a20")
+ACCENT = colors.get("accent", "#58a6ff")
 KEY_COLOR = colors.get("accent-2", ACCENT)
 
 MOD = {"mod": "Super", "mod1": "Alt", "shift": "Shift", "control": "Ctrl"}

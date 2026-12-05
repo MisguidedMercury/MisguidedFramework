@@ -1,6 +1,6 @@
-# misguided.greeter — LightDM with the GTK greeter: Wallpapers/twilight-cabin.png
-# behind the login box, in the Misguided theme's GTK and icon themes (Orchis
-# Orange, Colloid Purple) with Inter, the same as the desktop.
+# misguided.greeter — LightDM with the GTK greeter: Wallpapers/firewatch.jpg
+# behind the login box, in the default theme's (GitHub Dark) GTK and icon
+# themes (Orchis Grey, Colloid) with Inter, the same as the desktop.
 #
 # The session list comes from qtile (see qtile.nix); "qtile" is preselected
 # (services.displayManager.defaultSession).
@@ -10,16 +10,16 @@
     {
       services.xserver.displayManager.lightdm = {
         enable = true;
-        background = ../../../../Wallpapers/twilight-cabin.png;
+        background = ../../../../Wallpapers/firewatch.jpg;
 
         greeters.gtk = {
           enable = true;
           theme = {
-            name = "Orchis-Orange-Dark";
+            name = "Orchis-Grey-Dark";
             package = pkgs.orchis-theme;
           };
           iconTheme = {
-            name = "Colloid-Purple-Dark";
+            name = "Colloid-Dark";
             package = (import ./_icons.nix pkgs).colors; # the desktop's build
           };
           cursorTheme = {

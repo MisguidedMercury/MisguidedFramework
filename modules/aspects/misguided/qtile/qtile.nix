@@ -1,8 +1,8 @@
 # misguided.qtile — the qtile desktop (Romina, Midra), adapted from
 # JustAGuyLinux's qtile setup: a top bar, rofi menus, dunst, picom and a
-# theme switcher (Super + Shift + t) whose default theme, Misguided, is taken
-# from Wallpapers/twilight-cabin.png. Login screen: misguided.greeter (LightDM,
-# with that wallpaper).
+# theme switcher (Super + Shift + t) whose default theme is GitHub Dark, over
+# Wallpapers/firewatch.jpg. Login screen: misguided.greeter (LightDM, with that
+# wallpaper).
 #
 #   _config/            -> ~/.config/qtile (read-only, from the Nix store)
 #   ~/.local/state/misguided-qtile/   what the theme switcher writes
@@ -190,8 +190,8 @@
           recursive = true;
         };
 
-        # The theme switcher's state: written once (Misguided), then left to
-        # the switcher. `thememenu --seed` only writes files; nothing in a
+        # The theme switcher's state: written once (GitHub Dark), then left
+        # to the switcher. `thememenu --seed` only writes files; nothing in a
         # running session is touched.
         home.activation.misguidedQtileTheme = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
           # first time: the whole theme; after that: repair the fixed parts

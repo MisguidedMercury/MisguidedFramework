@@ -8,7 +8,7 @@ from [JustAGuyLinux's qtile setup](https://codeberg.org/Justaguylinux)
 | File | What it is |
 |------|------------|
 | `qtile.nix` | `misguided.qtile`: the session, the tools and services, `~/.config/qtile` |
-| `greeter.nix` | `misguided.greeter`: LightDM (GTK greeter) over `Wallpapers/twilight-cabin.png` |
+| `greeter.nix` | `misguided.greeter`: LightDM (GTK greeter) over `Wallpapers/firewatch.jpg` |
 | `_config/` | the qtile config, linked read-only to `~/.config/qtile` |
 
 `misguided.desktop` includes `misguided.qtile`, which includes the greeter.
@@ -42,13 +42,16 @@ DISPLAY=:2 qtile start -c modules/aspects/misguided/qtile/_config/config.py
 
 ## Themes
 
-15 themes: aura, catppuccin, dracula, eldritch, everforest, github_dark,
-gruvbox, kanagawa, misguided, monokai, moonfly, nord, retro, rose_pine,
-tokyo_night. Misguided, the default (it replaces the original Butterbox),
-takes its palette from `twilight-cabin.png`: night sky background, the
-cabin's lamp orange as the accent, dusk violet second, the horizon's coral
-for highlights. The LightDM login screen shows the same wallpaper in the same
-GTK theme.
+14 themes: aura, catppuccin, dracula, eldritch, everforest, github_dark,
+gruvbox, kanagawa, monokai, moonfly, nord, retro, rose_pine, tokyo_night.
+GitHub Dark is the default, over `firewatch.jpg`; the LightDM login screen
+shows the same wallpaper in the same GTK theme.
+
+To change a theme's wallpaper: put the picture in `Wallpapers/`, `git add` it,
+set `wallpaper = <file>` in `_config/themes/<theme>/theme.conf`, `mcli switch`,
+then re-apply the theme you're on with `~/.config/qtile/scripts/thememenu -f
+<theme>` (the menu skips the current one). The login screen's is `background`
+in `greeter.nix`.
 
 A theme is a folder in `_config/themes/`: `theme.conf` (kitty, GTK, icons,
 wallpaper, dunst), `colors.ini` (the bar) and `colors.rasi` (rofi). Wallpapers
@@ -56,7 +59,7 @@ come from `~/Pictures/Wallpapers` (the repo's `Wallpapers/`). Themes that name a
 picture that isn't there keep the current wallpaper.
 
 What the switcher writes lives in `~/.local/state/misguided-qtile/`. Delete
-that folder and the next login or `mcli switch` starts again from Misguided.
+that folder and the next login or `mcli switch` starts again from GitHub Dark.
 It also writes `~/.config/gtk-3.0/settings.ini`, `~/.xsettingsd` and
 `~/.themes/misguided-<theme>/` (Thunar's background).
 

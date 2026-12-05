@@ -15,16 +15,17 @@
 # Usage: thememenu [-f] [theme-name]   (no name = rofi picker; -f applies
 #        the theme even when it is the current one)
 #        thememenu --seed              (write the saved theme's files — or
-#        Misguided's — without touching a running session)
+#        the default's, GitHub Dark — without touching a running session)
 #        thememenu --state             (only repair the state folder's fixed
-#        parts, e.g. kitty's config; run on every rebuild)
+#        parts, e.g. kitty's config; run on every rebuild. A saved theme
+#        that no longer exists is replaced by the default.)
 
 set -u
 
 QTILE_DIR="$HOME/.config/qtile"
 THEMES_DIR="$QTILE_DIR/themes"
 STATE="$HOME/.local/state/misguided-qtile"
-DEFAULT_THEME=misguided
+DEFAULT_THEME=github_dark
 
 ACTIVE_THEME_FILE="$STATE/current_theme"
 ACTIVE_COLORS_INI="$STATE/colors.ini"
@@ -142,7 +143,12 @@ seed=false
 case "${1:-}" in
     -f) force=true; shift ;;
     --seed) seed=true; force=true; shift ;;
-    --state) ensure_state; exit 0 ;;
+    --state)
+        ensure_state
+        saved=$(cat "$ACTIVE_THEME_FILE" 2>/dev/null || true)
+        # still there (or nothing saved yet): done; removed: write the default
+        if [ -z "$saved" ] || [ -f "$THEMES_DIR/$saved/theme.conf" ]; then exit 0; fi
+        seed=true; force=true; shift ;;
 esac
 
 ensure_state
@@ -186,7 +192,7 @@ bg=$(cfg_get "$ACTIVE_COLORS_INI" background)
 
 # 2. Kitty — the session's own config dir (config.py exports
 #    KITTY_CONFIG_DIRECTORY), so ~/.config/kitty is never touched. A scheme
-#    shipped in kitty/themes/ (Misguided Twilight, Aura, Trapped in Amber) is
+#    shipped in kitty/themes/ (GitHub Dark, Aura, Trapped in Amber) is
 #    copied in directly and works offline; any other name goes through
 #    kitty's theme kitten (it downloads its theme list once). Running kittys
 #    re-read their config on SIGUSR1.

@@ -1,4 +1,0 @@
-/* The launcher strip: from the night sky down to the horizon's coral */
-imagebox {
-    background-image: linear-gradient(to bottom, #0c1131, #452d5e, #ed694f);
-}

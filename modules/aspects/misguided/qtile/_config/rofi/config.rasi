@@ -1,6 +1,6 @@
 /* The app launcher: Super+Space. It opens in the middle of the focused
-   monitor, with the twilight cabin (misguided.png, cut from
-   Wallpapers/twilight-cabin.png) down the left side on a strip in the
+   monitor, with the fire tower (launcher.png, cut from
+   Wallpapers/firewatch.jpg) down the left side on a strip in the
    theme's colors. strip.rasi holds the strip's gradient: each theme ships
    its own, and the theme switcher copies it into the state folder. */
 @import "shared.rasi"
@@ -34,7 +34,7 @@ imagebox {
 
 dummy {
     background-color: transparent;
-    background-image: url("~/.config/qtile/rofi/misguided.png", width);
+    background-image: url("~/.config/qtile/rofi/launcher.png", width);
 }
 
 textbox-badge {
