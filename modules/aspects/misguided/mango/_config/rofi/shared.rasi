@@ -1,0 +1,90 @@
+/* The look every rofi menu here shares: rounded like the windows (look.conf's
+   10px), a 3px border in the theme color, Inter, rows that fill with the
+   theme color when picked. The colors come from colors.rasi, the dusk
+   palette. */
+@import "colors.rasi"
+
+configuration {
+    show-icons: true;
+    font: "Inter 11";
+}
+
+* {
+    text-color: @fg;
+}
+
+window {
+    border: 3px;
+    border-color: @accent-2;
+    border-radius: 10px;
+}
+
+mainbox {
+    padding: 14px;
+    spacing: 12px;
+}
+
+inputbar {
+    padding: 9px 12px;
+    spacing: 10px;
+    border: 3px;
+    border-color: @accent-2;
+    border-radius: 6px;
+    children: [ icon-search, entry ];
+}
+
+icon-search {
+    expand: false;
+    filename: "edit-find-symbolic";
+    size: 16px;
+    vertical-align: 0.5;
+}
+
+entry {
+    placeholder-color: @header;
+    cursor: text;
+}
+
+message {
+    border: 0;
+}
+
+textbox {
+    padding: 2px 4px;
+}
+
+listview {
+    scrollbar: false;
+    spacing: 2px;
+    fixed-height: true;
+}
+
+element {
+    padding: 7px 10px;
+    spacing: 12px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+element normal.normal, element alternate.normal, element normal.active, element alternate.active {
+    background-color: @bg;
+    text-color: @fg;
+}
+
+element selected.normal, element selected.active {
+    background-color: @accent-2;
+    text-color: @bg;
+}
+
+element-icon {
+    size: 22px;
+    background-color: transparent;
+    cursor: inherit;
+}
+
+element-text {
+    vertical-align: 0.5;
+    background-color: transparent;
+    text-color: inherit;
+    cursor: inherit;
+}

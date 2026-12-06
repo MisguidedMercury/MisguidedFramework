@@ -1,5 +1,0 @@
-/* The launcher strip: from the theme's background halfway
-   to its primary color (the focused window border's) */
-imagebox {
-    background-image: linear-gradient(to bottom, #282828, #806125);
-}

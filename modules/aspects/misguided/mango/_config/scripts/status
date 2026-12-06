@@ -1,0 +1,61 @@
+#!/usr/bin/env sh
+
+# status — what a bar would show, as one notification (Super + i): the
+# time large, the date, then a row each for the tag and its layout, the
+# battery on a laptop, the volume and the network. A second press
+# replaces the first rather than stacking.
+
+# the dusk palette: icons in sky blue, labels in slate
+ICON='#4fc3f7' LABEL='#6e7681'
+row() { printf '<span foreground="%s">%s</span>  <span foreground="%s">%-9s</span>%s\n' "$ICON" "$1" "$LABEL" "$2" "$3"; }
+
+# the focused tag and its layout (mango's symbol, named)
+tag=$(mmsg get all-monitors 2>/dev/null | jq -r '
+    .monitors | (map(select(.active)) + .)[0] |
+    "\((.tags // [] | map(select(.is_active)) | .[0].index) // "?") \(.layout_symbol // "")"' 2>/dev/null)
+case "${tag#* }" in
+    T) layout=tile ;; S) layout=scroller ;; G) layout=grid ;; M) layout=monocle ;;
+    K) layout=deck ;; CT) layout="center tile" ;; RT) layout="right tile" ;;
+    VT) layout="vertical tile" ;; VS) layout="vertical scroller" ;;
+    VG) layout="vertical grid" ;; VK) layout="vertical deck" ;;
+    DW) layout=dwindle ;; F) layout=fair ;; VF) layout="vertical fair" ;;
+    *) layout="" ;;
+esac
+
+body=""
+[ -n "$tag" ] && body="$body$(row "󰕰" Tag "${tag%% *}${layout:+, $layout}")
+"
+
+for bat in /sys/class/power_supply/BAT*; do
+    [ -r "$bat/capacity" ] || continue
+    body="$body$(row "󰁹" Battery "$(cat "$bat/capacity")%, $(tr '[:upper:]' '[:lower:]' < "$bat/status")")
+"
+    break
+done
+
+if [ "$(pamixer --get-mute 2>/dev/null)" = true ]; then
+    body="$body$(row "󰖁" Volume muted)
+"
+else
+    body="$body$(row "󰕾" Volume "$(pamixer --get-volume 2>/dev/null)%")
+"
+fi
+
+# the first connected device (loopback reports "connected (externally)",
+# so it doesn't match): wifi or wired, and the connection's name
+net=$(nmcli -t -f TYPE,STATE,CONNECTION device 2>/dev/null | awk -F: '$2 == "connected" { print $1 ":" $3; exit }')
+case "$net" in
+    wifi:*) body="$body$(row "󰖩" Network "${net#*:}")" ;;
+    ?*)     body="$body$(row "󰈀" Network "${net#*:}")" ;;
+    *)      body="$body$(row "󰖪" Network offline)" ;;
+esac
+
+# dunstrc's [status] rule shows the body alone, so the time leads it;
+# the summary is only what a notification history lists
+notify-send -a status -t 6000 \
+    -h string:x-canonical-private-synchronous:status \
+    "Status" \
+    "<span size=\"xx-large\" weight=\"bold\">$(date '+%-I:%M %p')</span>
+<span foreground=\"$LABEL\">$(date '+%A %-d %B')</span>
+
+$body"

@@ -1,7 +1,7 @@
-# misguided.desktop — the shared graphical desktop (Romina, Midra): qtile
+# misguided.desktop — the shared graphical desktop (Romina, Midra): mango
 # with the LightDM login screen, audio, printing, fonts and the everyday GUI apps
-# (was hosts/common/desktop.nix + modules/home/desktop.nix). The window
-# manager, its tools and the login screen live in qtile/ (misguided.qtile,
+# (was hosts/common/desktop.nix + modules/home/desktop.nix). The compositor,
+# its tools and the login screen live in mango/ (misguided.mango,
 # misguided.greeter).
 { inputs, misguided, ... }:
 {
@@ -12,7 +12,7 @@
   misguided.desktop = {
     includes = [
       misguided.base
-      misguided.qtile
+      misguided.mango
     ];
 
     persist.directories = [

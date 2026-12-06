@@ -6,8 +6,8 @@ Every file under `modules/` is a module
 
 | Host | Was | Hardware | Role |
 |------|-----|----------|------|
-| `Romina` | Radahn | i7-11500H + RTX 3050 Ti laptop | Dev laptop, source of the lab. qtile, Zed, Flutter. LUKS passphrase at boot |
-| `Midra` | Malenia | Ryzen + Intel Arc desktop | qtile desktop + gaming (Steam), same dev setup as Romina. LUKS unlocked by TPM |
+| `Romina` | Radahn | i7-11500H + RTX 3050 Ti laptop | Dev laptop, source of the lab. mango, Zed, Flutter. LUKS passphrase at boot |
+| `Midra` | Malenia | Ryzen + Intel Arc desktop | mango desktop + gaming (Steam), same dev setup as Romina. LUKS unlocked by TPM |
 | `Metyr` | Morgott | x86_64 server | Homelab: Caddy, AdGuard, Immich, Jellyfin, Transmission, Syncthing… |
 | `Malenia` | Godrick | Raspberry Pi 5, 8 GB | Headless microvm.nix VM/container host |
 | `Rellana` | Mohg | Apple Silicon Mac | nix-darwin, shell + dev tools |
@@ -24,7 +24,7 @@ mcli switch               # apply changes on this machine
 mcli update               # update pinned inputs
 nix run .#write-flake     # after adding/changing any flake-file.inputs
 nix flake check           # evaluate every machine
-nix develop .#qtile       # qtile check, Xephyr: try desktop changes in a window
+nix develop .#mango       # mango -p: check desktop changes, or run one in a window
 mcli seed | sudo bash     # impermanence migration: copy this host's state into /persist
 ```
 
@@ -45,7 +45,7 @@ modules/
     misguided/                  every feature, as an aspect:
       base desktop server       roles (was hosts/common/*)
       disk impermanence         the shared Btrfs layout + root wipe + persistence collector
-      qtile/                    the desktop: qtile.nix, greeter.nix (LightDM), _config/ (-> ~/.config/qtile)
+      mango/                    the desktop: mango.nix, greeter.nix (LightDM), _config/ (-> ~/.config/mango)
       dev gaming tailscale      dev = Zed + languages + containers (Romina, Midra)
       server/                   ssh sops adguard caddy cloudflared syncthing transmission wireguard
       oci/                      immich jellyfin pgadmin

@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+
+# help — the keybinding sheet (Super + /): keybinds.conf by section (its
+# "# --- name ---" lines), each bind with the "# Text" line above it as
+# its description, keys in the theme color; headings can't be picked.
+# Read each time, so a bind added there shows up at once.
+
+CONF="$HOME/.config/mango/keybinds.conf"
+THEME="$HOME/.config/mango/rofi/keybinds.rasi"
+COLORS="$HOME/.config/mango/rofi/colors.rasi"
+
+[ -r "$CONF" ] || { notify-send "help" "keybinds.conf not found: $CONF"; exit 1; }
+
+# the theme's colors: headings in the second color, keys in the accent
+color() { sed -n "s/^[[:space:]]*$1:[[:space:]]*\(#[0-9a-fA-F]\{6\}\).*/\1/p" "$COLORS" 2>/dev/null | head -n 1; }
+HEADER=$(color header); HEADER=${HEADER:-#b3e5fc}
+KEYS=$(color accent-2); KEYS=${KEYS:-#4fc3f7}
+
+# awk marks headings with @NS@; sed turns that into rofi's "can't pick"
+# row option, a NUL then nonselectable
+awk -v header="$HEADER" -v keys="$KEYS" '
+    function xmlesc(s) {
+        gsub(/&/, "\\&amp;", s)
+        gsub(/</, "\\&lt;", s)
+        gsub(/>/, "\\&gt;", s)
+        return s
+    }
+    function title(s) { return toupper(substr(s, 1, 1)) substr(s, 2) }
+    # SUPER+SHIFT -> "Super + Shift + "; NONE -> nothing
+    function mods(m,    n, a, i, out) {
+        n = split(toupper(m), a, "+")
+        for (i = 1; i <= n; i++)
+            if (a[i] != "NONE" && a[i] != "")
+                out = out (a[i] == "CTRL" ? "Ctrl" : title(tolower(a[i]))) " + "
+        return out
+    }
+    function keyname(k) {
+        if (k in named) return named[k]
+        if (length(k) == 1) return toupper(k)
+        return k
+    }
+    function row(k, d) {
+        printf "<span font_family=\"RobotoMono Nerd Font Mono\">  <span foreground=\"%s\">%-34s</span>%s</span>\n", keys, xmlesc(k), xmlesc(d)
+    }
+    BEGIN {
+        named["Return"] = "Return"; named["space"] = "Space"; named["grave"] = "\140"
+        named["comma"] = ","; named["period"] = "."; named["slash"] = "/"
+        named["minus"] = "-"; named["equal"] = "="
+        named["btn_left"] = "Left drag"; named["btn_right"] = "Right drag"
+        named["UP"] = "Scroll up"; named["DOWN"] = "Scroll down"
+    }
+
+    # Section marker: # --- name ---
+    /^#[[:space:]]*---[[:space:]]+.+[[:space:]]+---[[:space:]]*$/ {
+        s = $0
+        sub(/^#[[:space:]]*---[[:space:]]+/, "", s)
+        sub(/[[:space:]]+---[[:space:]]*$/, "", s)
+        printf "<span weight=\"bold\" foreground=\"%s\">%s</span>@NS@\n", header, xmlesc(title(s))
+        desc = ""
+        next
+    }
+
+    # a comment: the description of the bind right below it
+    /^#/ { desc = $0; sub(/^#[[:space:]]*/, "", desc); next }
+
+    /^(bind|mousebind|axisbind|gesturebind)=/ {
+        kind = $0; sub(/=.*/, "", kind)
+        line = $0; sub(/^[a-z]+=/, "", line)
+        split(line, f, ",")
+        d = desc; desc = ""
+
+        # the tag keys: twelve a row in the file, one row each here
+        if (kind == "bind" && f[3] == "view" && f[4] ~ /^[0-9]+$/) {
+            if (!views++) row(mods(f[1]) "1-0, -, =", "View tag 1-12")
+            next
+        }
+        if (kind == "bind" && f[3] == "tag" && f[4] ~ /^[0-9]+$/) {
+            if (!tags++) row(mods(f[1]) "1-0, -, =", "Send window to tag 1-12")
+            next
+        }
+
+        if (kind == "gesturebind") {
+            k = f[3] " fingers " f[2]; act = f[4]
+        } else {
+            k = mods(f[1]) keyname(f[2]); act = f[3]
+        }
+        row(k, d != "" ? d : act)
+        next
+    }
+
+    { desc = "" }
+' "$CONF" | sed 's/@NS@$/\x00nonselectable\x1ftrue/' |
+    rofi -dmenu -markup-rows -i -no-custom -selected-row 1 -theme "$THEME"

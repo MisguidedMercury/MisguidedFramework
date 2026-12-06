@@ -1,0 +1,30 @@
+#!/usr/bin/env sh
+
+# gtk-theme — the GTK theme and icons that go with the dusk palette, set
+# at every login (autostart.conf): settings.ini and gsettings are shared
+# with any other setup on this machine, and the last one to write them
+# would otherwise win here. Change the two names to use another theme.
+
+GTK_THEME_NAME=Orchis-Grey-Dark
+GTK_ICON_NAME=Colloid-Grey-Dracula-Dark
+
+ini="$HOME/.config/gtk-3.0/settings.ini"
+mkdir -p "${ini%/*}"
+if [ ! -s "$ini" ]; then
+    printf '[Settings]\n' > "$ini"
+elif ! grep -q '^\[Settings\]' "$ini"; then
+    sed -i '1i [Settings]' "$ini"
+fi
+for kv in "gtk-theme-name=$GTK_THEME_NAME" "gtk-icon-theme-name=$GTK_ICON_NAME"; do
+    if grep -q "^${kv%%=*}=" "$ini"; then
+        sed -i "s|^${kv%%=*}=.*|$kv|" "$ini"
+    else
+        sed -i "/^\[Settings\]/a $kv" "$ini"
+    fi
+done
+
+# Wayland GTK apps and the portal read gsettings, not settings.ini; the
+# theme is dark, so apps that ask (Firefox's "System theme") are told too
+gsettings set org.gnome.desktop.interface gtk-theme "$GTK_THEME_NAME" 2>/dev/null || true
+gsettings set org.gnome.desktop.interface icon-theme "$GTK_ICON_NAME" 2>/dev/null || true
+gsettings set org.gnome.desktop.interface color-scheme prefer-dark 2>/dev/null || true

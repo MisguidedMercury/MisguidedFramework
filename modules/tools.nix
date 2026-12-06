@@ -55,22 +55,20 @@
         };
       }
       // lib.optionalAttrs isLinux {
-        # Working on the qtile desktop (modules/aspects/misguided/qtile/_config):
-        #   nix develop ~/MisguidedFramework#qtile
-        #   qtile check -c modules/aspects/misguided/qtile/_config/config.py
-        # Try a change in a window, inside the running session, before rebuilding:
-        #   qtile start -b wayland -c modules/aspects/misguided/qtile/_config/config.py
-        # The X11 backend nests in Xephyr:
-        #   Xephyr :2 -screen 1600x900 -resizeable &
-        #   DISPLAY=:2 qtile start -b x11 -c modules/aspects/misguided/qtile/_config/config.py
-        qtile = pkgs.mkShell {
+        # Working on the mango desktop (modules/aspects/misguided/mango/_config):
+        #   nix develop ~/MisguidedFramework#mango
+        #   mango -p -c modules/aspects/misguided/mango/_config/config.conf
+        # (-p parses every file and names the file and line of a mistake; the
+        # source= lines point at ~/.config/mango, so check what's deployed, or
+        # point them here while editing.) Try a change in a window, inside the
+        # running session, before rebuilding:
+        #   mango -c modules/aspects/misguided/mango/_config/config.conf
+        mango = pkgs.mkShell {
           packages = with pkgs; [
-            (python3.withPackages (p: [ p.qtile ]))
-            xorg-server # Xephyr
-            ruff # lint config.py
-            pyright
+            mango # mango -p, and a nested mango in a window
             shellcheck # the scripts
             rofi # the menus' .rasi files: rofi -dump-theme -theme <file>
+            jq
           ];
         };
       };

@@ -1,0 +1,20 @@
+#!/usr/bin/env sh
+# screenshot [full|region|copy] — grim, plus slurp to drag a region.
+#   full     every monitor, saved to ~/Screenshots and copied
+#   region   a dragged region, saved and copied
+#   copy     a dragged region, copied only
+# Escape while dragging cancels: no file, no notice.
+DIR="$HOME/Screenshots"
+mkdir -p "$DIR"
+FILE="$DIR/$(date +%Y-%m-%d_%H-%M-%S).png"
+case "${1:-region}" in
+    full)   grim "$FILE" || exit 1 ;;
+    region) g=$(slurp) || exit 0; grim -g "$g" "$FILE" || exit 1 ;;
+    copy)   g=$(slurp) || exit 0
+            grim -g "$g" - | wl-copy -t image/png
+            notify-send -a screenshot "Screenshot copied"
+            exit 0 ;;
+    *)      echo "usage: screenshot [full|region|copy]" >&2; exit 2 ;;
+esac
+wl-copy -t image/png < "$FILE"
+notify-send -a screenshot "Screenshot saved" "${FILE#"$HOME"/}"

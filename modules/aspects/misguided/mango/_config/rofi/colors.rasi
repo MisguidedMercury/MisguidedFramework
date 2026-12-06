@@ -1,0 +1,13 @@
+/* "dusk" palette, dwm-suckless's: the same hexes as look.conf, kitty.conf and dunstrc */
+* {
+    bg:        #00141d;
+    fg:        #d0d7de;
+    accent:    #ec965c;
+    accent-2:  #4fc3f7;
+    header:    #b3e5fc;
+    urgent:    #e07068;
+    entry-fg:  #ffd27a;
+    prompt-fg: #b3e5fc;
+
+    background-color: @bg;
+}

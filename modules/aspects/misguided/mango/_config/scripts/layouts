@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+
+# layouts — the layout menu (Super + Shift + t): mango's layouts with
+# their symbols, the focused tag's current one marked; picking one
+# sets it for that tag (each tag keeps its own). Super + t steps
+# through them without the menu.
+
+THEME="$HOME/.config/mango/rofi/layouts.rasi"
+
+# mango's own names and symbols (layouts[] in its src/layout/layout.h)
+names=(tile scroller grid monocle deck center_tile right_tile
+       vertical_tile vertical_scroller vertical_grid vertical_deck
+       dwindle fair vertical_fair)
+symbols=(T S G M K CT RT VT VS VG VK DW F VF)
+labels=("Tile" "Scroller" "Grid" "Monocle" "Deck" "Center tile" "Right tile"
+        "Vertical tile" "Vertical scroller" "Vertical grid" "Vertical deck"
+        "Dwindle" "Fair" "Vertical fair")
+
+# the layout of the focused monitor's tag, by its symbol
+current=$(mmsg get all-monitors 2>/dev/null |
+    jq -r '.monitors | (map(select(.active)) + .)[0].layout_symbol // empty' 2>/dev/null)
+
+mark=()
+for i in "${!symbols[@]}"; do
+    [ "${symbols[$i]}" = "$current" ] && mark=(-selected-row "$i" -a "$i")
+done
+
+i=$(for n in "${!labels[@]}"; do printf '%-3s %s\n' "${symbols[$n]}" "${labels[$n]}"; done |
+    rofi -dmenu -i -no-custom -format i "${mark[@]}" \
+        -mesg "Layout for this tag" -theme "$THEME")
+[ -n "$i" ] || exit 0
+
+mmsg dispatch "setlayout,${names[$i]}"

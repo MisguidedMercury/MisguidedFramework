@@ -1,5 +1,5 @@
 # Midra (formerly Malenia) — desktop. AMD Ryzen + Intel Arc. Keeps the gaming stack.
-# qtile desktop, and the same dev setup as Romina; rebuilt from Romina with
+# mango desktop, and the same dev setup as Romina; rebuilt from Romina with
 # `mcli push Midra mercury@midra`.
 { misguided, ... }:
 {

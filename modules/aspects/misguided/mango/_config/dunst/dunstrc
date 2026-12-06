@@ -1,0 +1,53 @@
+# dunst: only what differs from its defaults (man 5 dunst); the colors are the "dusk" palette, the same hexes as look.conf, kitty.conf and rofi
+
+[global]
+    follow = keyboard
+    offset = (10, 50)
+    width = 500
+    height = (0, 300)
+    padding = 15
+    horizontal_padding = 15
+    corner_radius = 10
+    notification_limit = 5
+
+    font = RobotoMono Nerd Font 11
+    line_height = 2
+    markup = full
+    frame_color = "#4fc3f7"
+    separator_color = auto
+
+    idle_threshold = 120
+    show_age_threshold = 30
+    ignore_newline = no
+    mouse_middle_click = do_action
+    dmenu = rofi -dmenu -p dunst
+
+    min_icon_size = 16
+    max_icon_size = 32
+    enable_recursive_icon_lookup = true
+
+[urgency_low]
+    background = "#00141d"
+    foreground = "#b3e5fc"
+    frame_color = "#06283a"
+    timeout = 10
+    highlight = "#4fc3f7"
+
+[urgency_normal]
+    background = "#00141d"
+    foreground = "#d0d7de"
+    frame_color = "#4fc3f7"
+    timeout = 10
+    highlight = "#ec965c"
+
+[urgency_critical]
+    background = "#2a1410"
+    foreground = "#d0d7de"
+    frame_color = "#ec965c"
+    timeout = 30
+    highlight = "#ffd27a"
+
+# scripts/status (Super + i) lays itself out: the body alone, no bold title
+[status]
+    appname = status
+    format = "%b"

@@ -1,0 +1,36 @@
+/* The layout menu: a short list, each layout's symbol beside its name,
+   the current one in the theme color. Monospace, so the names line up. */
+@import "shared.rasi"
+
+configuration {
+    font: "RobotoMono Nerd Font Mono 11";
+}
+
+window {
+    width: 380px;
+}
+
+mainbox {
+    children: [ message, listview ];
+}
+
+textbox {
+    text-color: @header;
+}
+
+listview {
+    lines: 14;
+}
+
+element {
+    padding: 6px 12px;
+}
+
+element {
+    children: [ element-text ];
+}
+
+/* the current layout */
+element normal.active, element alternate.active {
+    text-color: @accent-2;
+}
