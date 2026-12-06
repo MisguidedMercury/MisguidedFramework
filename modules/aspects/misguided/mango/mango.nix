@@ -4,6 +4,7 @@
 #
 #   _config/                 -> ~/.config/mango (read-only, from the Nix store)
 #   settings.wallpaper       -> ~/.config/mango/wallpaper/current
+#   settings.refreshRate,
 #   settings.extraConfig     -> ~/.config/mango/host.conf (read last)
 #
 # Edit the files in _config/ and rebuild, then Super+Shift+r reloads mango in
@@ -23,6 +24,17 @@
       description = ''
         The desktop's wallpaper (awww, at login) and the LightDM login
         screen's background.
+      '';
+    };
+
+    settings.refreshRate = lib.mkOption {
+      type = lib.types.nullOr lib.types.ints.positive;
+      default = null;
+      example = 165;
+      description = ''
+        Run every screen at the refresh rate closest to this, at its current
+        resolution (_config/scripts/refresh-rate, at login). null leaves
+        each screen at its preferred mode.
       '';
     };
 
@@ -174,8 +186,10 @@
         xdg.configFile."mango/wallpaper/current".source = cfg.wallpaper;
         xdg.configFile."mango/host.conf".text = ''
           # host.conf — this machine's own mango lines, from its
-          # settings.misguided.mango.extraConfig (written by Nix).
-          ${cfg.extraConfig}
+          # settings.misguided.mango.refreshRate and .extraConfig (written by Nix).
+          ${lib.optionalString (cfg.refreshRate != null) ''
+            exec_once=~/.config/mango/scripts/refresh-rate ${toString cfg.refreshRate}
+          ''}${cfg.extraConfig}
         '';
       };
   };

@@ -7,6 +7,7 @@
 { misguided, ... }:
 {
   den.hosts.x86_64-linux.Romina.settings.misguided = {
+    mango.refreshRate = 120; # the panel's 120 Hz mode
     disk = {
       device = "/dev/nvme0n1"; # check with `lsblk`
       swapSize = "16G";

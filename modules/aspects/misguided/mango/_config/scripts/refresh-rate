@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# refresh-rate HZ — run every screen at the refresh rate closest to HZ,
+# keeping its current resolution.
+#
+# The host's settings.misguided.mango.refreshRate (misguided.mango.refreshRate
+# in the plain flake) starts this at login through host.conf. A
+# monitor_rule could do it too, but it needs each screen's exact name and
+# resolution; this works on whatever is plugged in. Run it by hand after
+# plugging in a monitor (`~/.config/mango/scripts/refresh-rate 165`), or
+# check what the screens offer with `wlr-randr`.
+
+target="${1:?usage: refresh-rate HZ}"
+
+# mango may still be bringing the screens up at login: wait for wlr-randr
+for _ in $(seq 50); do
+    wlr-randr >/dev/null 2>&1 && break
+    sleep 0.1
+done
+
+wlr-randr --json | jq -r --argjson t "$target" '
+    .[] | select(.enabled) | . as $out
+    | ($out.modes[] | select(.current)) as $cur
+    | [$out.modes[] | select(.width == $cur.width and .height == $cur.height)]
+    | min_by(.refresh - $t | if . < 0 then -. else . end)
+    | "\($out.name) \(.width)x\(.height)@\(.refresh)"
+' | while read -r name mode; do
+    wlr-randr --output "$name" --mode "$mode"
+done

@@ -34,7 +34,7 @@ mango -p          # checks ~/.config/mango, names the file and line of a mistake
 | `monitors.conf` | shared monitor settings (a machine's own go in `extraConfig`) |
 | `autostart.conf` | wallpaper, dunst, polkit agent, GTK theme, idle |
 | `keybinds.conf` | every key, mouse and gesture binding |
-| `rules.conf` | floating apps, home tags, the drop-down terminal |
+| `rules.conf` | floating apps, fullscreen Steam games, home tags, the drop-down terminal |
 | `scripts/` | status, help, power, layouts, screenshot, changevolume, idle, gtk-theme |
 | `rofi/`, `dunst/`, `kitty/` | the menus, notifications and terminal |
 
@@ -43,6 +43,7 @@ mango -p          # checks ~/.config/mango, names the file and line of a mistake
 ```nix
 den.hosts.x86_64-linux.Romina.settings.misguided.mango = {
   wallpaper = ../../../Wallpapers/twilight-cabin.png; # desktop + login screen
+  refreshRate = 120; # nearest mode at each screen's current resolution
   extraConfig = ''
     monitor_rule=name:^eDP-1$,scale:1.25
     env=WLR_NO_HARDWARE_CURSORS,1
@@ -50,7 +51,9 @@ den.hosts.x86_64-linux.Romina.settings.misguided.mango = {
 };
 ```
 
-`wallpaper` defaults to `Wallpapers/firewatch.jpg`. `extraConfig` becomes
+`wallpaper` defaults to `Wallpapers/firewatch.jpg`. `refreshRate` (Romina 120,
+Midra 165) runs `scripts/refresh-rate` at login; run it by hand after
+plugging in a monitor. `extraConfig` becomes
 `~/.config/mango/host.conf`, read after everything else. `wlr-randr` lists
 the outputs; `wdisplays` arranges them by dragging.
 
